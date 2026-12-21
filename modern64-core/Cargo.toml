@@ -5,3 +5,5 @@ edition = "2024"
 
 [dependencies]
 modern64-data = { path = "../modern64-data" }
+
+sha1 = "0.11.0"
