@@ -7,4 +7,5 @@ edition = "2024"
 modern64-core = { path = "../modern64-core" }
 modern64-data = { path = "../modern64-data" }
 
+anyhow = "1.0.105"
 clap = { version = "4.6.10", features = ["derive"] }
