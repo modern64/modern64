@@ -1,6 +1,9 @@
 use clap::Parser;
 
-use crate::cli::Modern64CLIArguments;
+use crate::{
+    cli::{Modern64CLIArguments, Modern64CLICommands},
+    lookup::lookup,
+};
 
 mod cli;
 mod display;
@@ -8,7 +11,10 @@ mod lookup;
 
 fn main() -> anyhow::Result<()> {
     let args = Modern64CLIArguments::parse();
-    println!("{:?}", args);
+
+    match args.command {
+        Modern64CLICommands::Lookup { file } => lookup(file)?,
+    }
 
     Ok(())
 }
