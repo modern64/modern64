@@ -1,7 +1,7 @@
-use crate::Game;
+use crate::GameData;
 
-pub const GAMES: &[Game] = &[
-    Game {
+pub const GAMES: &[GameData] = &[
+    GameData {
         name: "Super Mario 64",
         rom_hashes: &[
             // Japan
@@ -13,7 +13,7 @@ pub const GAMES: &[Game] = &[
         ],
         repo: "https://github.com/modern64/sm64",
     },
-    Game {
+    GameData {
         name: "The Legend of Zelda: Ocarina of Time",
         rom_hashes: &[
             // Japan
