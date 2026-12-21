@@ -195,6 +195,7 @@ dependencies = [
 name = "modern64-core"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "modern64-data",
  "sha1",
 ]
