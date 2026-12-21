@@ -1,3 +1,5 @@
+mod display;
+
 fn main() -> anyhow::Result<()> {
     println!("Hello, world!");
 
