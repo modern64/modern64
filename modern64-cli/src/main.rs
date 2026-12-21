@@ -13,7 +13,7 @@ fn main() -> anyhow::Result<()> {
     let args = Modern64CLIArguments::parse();
 
     match args.command {
-        Modern64CLICommands::Lookup { file } => lookup(file)?,
+        Modern64CLICommands::Lookup { file, pretty } => lookup(file, pretty)?,
     }
 
     Ok(())
