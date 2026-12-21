@@ -16,6 +16,7 @@ pub fn game_display_pretty(game: &Game) -> anyhow::Result<()> {
     print_underlined(&game.name)?;
     println!();
 
+    println!("Repo:");
     println!("{}", game.repo);
     println!();
 
