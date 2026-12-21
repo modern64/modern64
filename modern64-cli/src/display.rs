@@ -13,5 +13,24 @@ pub fn game_display(game: &Game) -> anyhow::Result<()> {
 }
 
 pub fn game_display_pretty(game: &Game) -> anyhow::Result<()> {
-    todo!("Pretty display format for Game type.");
+    print_underlined(&game.name)?;
+    println!();
+
+    println!("{}", game.repo);
+    println!();
+
+    println!("Accepted Hashes:");
+    for hash in &game.rom_hashes {
+        println!("{}", hash);
+    }
+
+    Ok(())
+}
+
+// Helper function to print underlined strings.
+fn print_underlined(text: &str) -> anyhow::Result<()> {
+    println!("{}", text);
+    println!("{}", "-".repeat(text.chars().count()));
+
+    Ok(())
 }
