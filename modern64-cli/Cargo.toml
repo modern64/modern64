@@ -6,3 +6,5 @@ edition = "2024"
 [dependencies]
 modern64-core = { path = "../modern64-core" }
 modern64-data = { path = "../modern64-data" }
+
+clap = { version = "4.6.10", features = ["derive"] }
