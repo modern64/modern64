@@ -21,3 +21,9 @@ pub fn get_modern64_game_dir(game: &Game) -> anyhow::Result<PathBuf> {
 
     Ok(path)
 }
+
+pub fn get_modern64_repos_dir() -> anyhow::Result<PathBuf> {
+    let path = get_modern64_data_dir()?.join("repos");
+
+    Ok(path)
+}
