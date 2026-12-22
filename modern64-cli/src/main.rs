@@ -15,6 +15,7 @@ fn main() -> anyhow::Result<()> {
     match args.command {
         Modern64CLICommands::Install { file } => todo!("Implement installer."),
         Modern64CLICommands::Lookup { file, pretty } => lookup(file, pretty)?,
+        Modern64CLICommands::Run { game } => todo!("Implement runtime."),
     }
 
     Ok(())

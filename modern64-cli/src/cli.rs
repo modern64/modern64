@@ -20,4 +20,7 @@ pub enum Modern64CLICommands {
         #[arg(short, long)]
         pretty: bool,
     },
+    Run {
+        game: String,
+    },
 }
