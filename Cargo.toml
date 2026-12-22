@@ -1,3 +1,14 @@
 [workspace]
 resolver = "3"
 members = ["modern64-cli","modern64-core", "modern64-data"]
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Keep ROM hashing fast in debug builds.
+[profile.dev.package.sha1]
+opt-level = 3
