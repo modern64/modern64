@@ -10,11 +10,17 @@ pub struct Modern64CLIArguments {
 
 #[derive(Debug, Clone, Subcommand)]
 pub enum Modern64CLICommands {
+    Install {
+        file: PathBuf,
+    },
     Lookup {
         file: PathBuf,
 
         /// Pretty print the game information.
         #[arg(short, long)]
         pretty: bool,
+    },
+    Run {
+        game: String,
     },
 }

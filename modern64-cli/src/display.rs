@@ -1,6 +1,7 @@
 use modern64_core::game::Game;
 
 pub fn game_display(game: &Game) -> anyhow::Result<()> {
+    println!("{}", game.internal_name);
     println!("{}", game.name);
 
     for hash in &game.rom_hashes {
@@ -13,7 +14,8 @@ pub fn game_display(game: &Game) -> anyhow::Result<()> {
 }
 
 pub fn game_display_pretty(game: &Game) -> anyhow::Result<()> {
-    print_underlined(&game.name)?;
+    let header = format!("{} ({})", game.name, game.internal_name);
+    print_underlined(&header)?;
     println!();
 
     println!("Repo:");
