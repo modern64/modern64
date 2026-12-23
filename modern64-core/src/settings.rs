@@ -1,17 +1,12 @@
 use std::{
-    collections::BTreeMap,
-    fmt,
-    fs::{read_to_string, rename, write},
-    io::ErrorKind,
-    path::Path,
-    str::FromStr,
+    collections::BTreeMap, fmt, fs::read_to_string, io::ErrorKind, path::Path, str::FromStr,
 };
 
 use anyhow::{Context, bail};
 use modern64_data::Feature;
 use serde::{Deserialize, Serialize};
 
-use crate::utils::get_modern64_settings_path;
+use crate::utils::{get_modern64_settings_path, write_file_atomic};
 
 /// The version of the file's layout. Bump it when the layout changes.
 pub const SETTINGS_VERSION: u32 = 1;
@@ -177,6 +172,18 @@ impl GameSettings {
         }
     }
 
+    /// The settings without the options a game with these features doesn't
+    /// support: those go back to their defaults.
+    pub fn supported_only(&self, features: &[Feature]) -> GameSettings {
+        let mut settings = self.clone();
+        for &option in GameOption::ALL {
+            if !option.is_supported_by(features) {
+                settings.unset(option);
+            }
+        }
+        settings
+    }
+
     /// The settings with every default filled in.
     pub fn resolved(&self) -> ResolvedGameSettings {
         ResolvedGameSettings {
@@ -287,11 +294,5 @@ pub fn load_settings_from(path: &Path) -> anyhow::Result<Settings> {
 pub fn save_settings_to(settings: &Settings, path: &Path) -> anyhow::Result<()> {
     let text = toml::to_string(settings).context("could not serialize the settings")?;
 
-    // Write a temporary file and rename it over the old one, so an interrupted
-    // write never leaves a half-written settings file.
-    let tmp = path.with_extension("toml.tmp");
-    write(&tmp, text).with_context(|| format!("could not write {}", tmp.display()))?;
-    rename(&tmp, path).with_context(|| format!("could not replace {}", path.display()))?;
-
-    Ok(())
+    write_file_atomic(path, text)
 }
