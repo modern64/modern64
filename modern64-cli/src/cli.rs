@@ -1,6 +1,10 @@
 use std::path::PathBuf;
 
-use clap::{Parser, Subcommand};
+use clap::{
+    Args, Parser, Subcommand,
+    builder::{PossibleValuesParser, TypedValueParser},
+};
+use modern64_core::settings::Framerate;
 
 #[derive(Debug, Clone, Parser)]
 pub struct Modern64CLIArguments {
@@ -38,7 +42,34 @@ pub enum Modern64CLICommands {
         #[arg(short, long)]
         pretty: bool,
     },
+    /// Play an installed game.
     Run {
+        /// The game's internal name (sm64, oot).
         game: String,
+
+        #[command(flatten)]
+        overrides: SettingsOverrides,
     },
+}
+
+// Settings for one run, on top of the saved ones. They are not saved. (Not a
+// doc comment: clap would use it as the run command's description.)
+#[derive(Debug, Clone, Args)]
+#[command(next_help_heading = "Settings for this run (not saved)")]
+pub struct SettingsOverrides {
+    /// Play in widescreen.
+    #[arg(long, conflicts_with = "no_widescreen")]
+    pub widescreen: bool,
+
+    /// Play in 4:3.
+    #[arg(long)]
+    pub no_widescreen: bool,
+
+    /// The framerate to interpolate to.
+    #[arg(
+        long,
+        value_parser = PossibleValuesParser::new(Framerate::ALL.iter().map(|f| f.name()))
+            .map(|name| name.parse::<Framerate>().expect("a listed framerate")),
+    )]
+    pub framerate: Option<Framerate>,
 }

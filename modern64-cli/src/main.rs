@@ -27,7 +27,7 @@ fn main() -> anyhow::Result<()> {
         } => config(game, option, value, reset)?,
         Modern64CLICommands::Install { file } => install(file)?,
         Modern64CLICommands::Lookup { file, pretty } => lookup(file, pretty)?,
-        Modern64CLICommands::Run { game } => run(game)?,
+        Modern64CLICommands::Run { game, overrides } => run(game, overrides)?,
     }
 
     Ok(())
