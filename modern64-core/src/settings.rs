@@ -8,6 +8,7 @@ use std::{
 };
 
 use anyhow::{Context, bail};
+use modern64_data::Feature;
 use serde::{Deserialize, Serialize};
 
 use crate::utils::get_modern64_settings_path;
@@ -78,6 +79,26 @@ impl GameOption {
             GameOption::Widescreen => "true or false",
             GameOption::Framerate => "original, 60 or display",
         }
+    }
+
+    /// The feature a game must support for the option to be offered.
+    pub fn feature(self) -> Feature {
+        match self {
+            GameOption::Widescreen => Feature::Widescreen,
+            GameOption::Framerate => Feature::HighFramerate,
+        }
+    }
+
+    pub fn is_supported_by(self, features: &[Feature]) -> bool {
+        features.contains(&self.feature())
+    }
+
+    /// The options a game with these features offers.
+    pub fn supported_by(features: &[Feature]) -> impl Iterator<Item = GameOption> + '_ {
+        GameOption::ALL
+            .iter()
+            .copied()
+            .filter(|option| option.is_supported_by(features))
     }
 }
 
