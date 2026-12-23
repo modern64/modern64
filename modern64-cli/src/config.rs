@@ -1,5 +1,6 @@
 use std::process::exit;
 
+use anyhow::bail;
 use modern64_core::{
     lookup::lookup_by_internal_name,
     settings::{GameOption, GameSettings, load_settings, save_settings},
@@ -21,6 +22,15 @@ pub fn config(
 
     let option: Option<GameOption> = option.map(|o| o.parse()).transpose()?;
 
+    // Resetting stays allowed, so a setting left from a hand edit (or from
+    // before a game lost a feature) can still be cleared.
+    if let Some(option) = option
+        && !reset
+        && !option.is_supported_by(game_data.features)
+    {
+        bail!("{} doesn't support the {option} option", game_data.name);
+    }
+
     let mut settings = load_settings()?;
     let mut game_settings = settings.game(name);
 
@@ -33,7 +43,11 @@ pub fn config(
         }
         // Show every option.
         (None, _) => {
-            for &option in GameOption::ALL {
+            let mut options = GameOption::supported_by(game_data.features).peekable();
+            if options.peek().is_none() {
+                println!("{} has no settings.", game_data.name);
+            }
+            for option in options {
                 print_option(&game_settings, option);
             }
         }
