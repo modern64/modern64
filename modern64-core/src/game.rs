@@ -1,4 +1,4 @@
-use modern64_data::GameData;
+use modern64_data::{Feature, GameData};
 
 #[derive(Debug)]
 pub struct Game {
@@ -6,6 +6,7 @@ pub struct Game {
     pub name: String,
     pub rom_hashes: Vec<String>,
     pub repo: String,
+    pub features: Vec<Feature>,
 }
 
 impl From<&GameData> for Game {
@@ -15,6 +16,7 @@ impl From<&GameData> for Game {
             name: data.name.to_owned(),
             rom_hashes: data.rom_hashes.iter().map(|&h| h.to_owned()).collect(),
             repo: data.repo.to_owned(),
+            features: data.features.to_vec(),
         }
     }
 }

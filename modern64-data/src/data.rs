@@ -1,4 +1,4 @@
-use crate::GameData;
+use crate::{Feature, GameData};
 
 pub const GAMES: &[GameData] = &[
     GameData {
@@ -13,6 +13,7 @@ pub const GAMES: &[GameData] = &[
             "4ac5721683d0e0b6bbb561b58a71740845dceea9",
         ],
         repo: "https://github.com/modern64/sm64",
+        features: &[Feature::Widescreen, Feature::HighFramerate],
     },
     GameData {
         internal_name: "oot",
@@ -31,5 +32,6 @@ pub const GAMES: &[GameData] = &[
             "328a1f1beba30ce5e178f031662019eb32c5f3b5",
         ],
         repo: "https://github.com/modern64/oot",
+        features: &[Feature::Widescreen, Feature::HighFramerate],
     },
 ];
