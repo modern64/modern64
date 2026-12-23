@@ -1,8 +1,10 @@
 use std::{
     collections::BTreeMap,
+    fmt,
     fs::{read_to_string, rename, write},
     io::ErrorKind,
     path::Path,
+    str::FromStr,
 };
 
 use anyhow::{Context, bail};
@@ -32,6 +34,74 @@ impl Default for Settings {
     }
 }
 
+impl Settings {
+    /// A game's settings: empty if the file has no section for it.
+    pub fn game(&self, internal_name: &str) -> GameSettings {
+        self.games.get(internal_name).cloned().unwrap_or_default()
+    }
+
+    /// Replaces a game's settings. Empty settings remove its section.
+    pub fn set_game(&mut self, internal_name: &str, settings: GameSettings) {
+        if settings.is_empty() {
+            self.games.remove(internal_name);
+        } else {
+            self.games.insert(internal_name.to_owned(), settings);
+        }
+    }
+
+    /// Puts a game back to its defaults. Returns whether it had any settings.
+    pub fn reset_game(&mut self, internal_name: &str) -> bool {
+        self.games.remove(internal_name).is_some()
+    }
+}
+
+/// The options a game can have, by the names used in the file and the CLI.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GameOption {
+    Widescreen,
+    Framerate,
+}
+
+impl GameOption {
+    pub const ALL: &[GameOption] = &[GameOption::Widescreen, GameOption::Framerate];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            GameOption::Widescreen => "widescreen",
+            GameOption::Framerate => "framerate",
+        }
+    }
+
+    /// The values the option takes, for help and error messages.
+    pub fn accepted_values(self) -> &'static str {
+        match self {
+            GameOption::Widescreen => "true or false",
+            GameOption::Framerate => "original, 60 or display",
+        }
+    }
+}
+
+impl fmt::Display for GameOption {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.name())
+    }
+}
+
+impl FromStr for GameOption {
+    type Err = anyhow::Error;
+
+    fn from_str(s: &str) -> anyhow::Result<Self> {
+        GameOption::ALL
+            .iter()
+            .copied()
+            .find(|option| option.name() == s)
+            .with_context(|| {
+                let names: Vec<_> = GameOption::ALL.iter().map(|o| o.name()).collect();
+                format!("unknown option \"{s}\" (options: {})", names.join(", "))
+            })
+    }
+}
+
 /// One game's settings. `None` means the default.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -41,6 +111,75 @@ pub struct GameSettings {
 
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub framerate: Option<Framerate>,
+}
+
+impl GameSettings {
+    /// True if every option is the default.
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
+
+    /// The option's value as text, or `None` if it is the default.
+    pub fn get(&self, option: GameOption) -> Option<String> {
+        match option {
+            GameOption::Widescreen => self.widescreen.map(|v| v.to_string()),
+            GameOption::Framerate => self.framerate.map(|v| v.to_string()),
+        }
+    }
+
+    /// Sets an option from text, as typed in the CLI.
+    pub fn set(&mut self, option: GameOption, value: &str) -> anyhow::Result<()> {
+        let invalid = || {
+            format!(
+                "invalid value \"{value}\" for {option} (expected {})",
+                option.accepted_values()
+            )
+        };
+
+        match option {
+            GameOption::Widescreen => {
+                self.widescreen = Some(value.parse().ok().with_context(invalid)?);
+            }
+            GameOption::Framerate => {
+                self.framerate = Some(value.parse().ok().with_context(invalid)?);
+            }
+        }
+
+        Ok(())
+    }
+
+    /// Puts one option back to its default.
+    pub fn unset(&mut self, option: GameOption) {
+        match option {
+            GameOption::Widescreen => self.widescreen = None,
+            GameOption::Framerate => self.framerate = None,
+        }
+    }
+
+    /// The settings with every default filled in.
+    pub fn resolved(&self) -> ResolvedGameSettings {
+        ResolvedGameSettings {
+            widescreen: self.widescreen.unwrap_or_default(),
+            framerate: self.framerate.unwrap_or_default(),
+        }
+    }
+}
+
+/// A game's settings with the defaults filled in: what the game runs with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ResolvedGameSettings {
+    pub widescreen: bool,
+    pub framerate: Framerate,
+}
+
+impl ResolvedGameSettings {
+    /// The option's value as text.
+    pub fn get(&self, option: GameOption) -> String {
+        match option {
+            GameOption::Widescreen => self.widescreen.to_string(),
+            GameOption::Framerate => self.framerate.to_string(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -55,6 +194,37 @@ pub enum Framerate {
     /// Interpolated to the display's refresh rate.
     #[serde(rename = "display")]
     Display,
+}
+
+impl Framerate {
+    pub const ALL: &[Framerate] = &[Framerate::Original, Framerate::Sixty, Framerate::Display];
+
+    /// The name used in the file and the CLI (matches the serde names above).
+    pub fn name(self) -> &'static str {
+        match self {
+            Framerate::Original => "original",
+            Framerate::Sixty => "60",
+            Framerate::Display => "display",
+        }
+    }
+}
+
+impl fmt::Display for Framerate {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.name())
+    }
+}
+
+impl FromStr for Framerate {
+    type Err = anyhow::Error;
+
+    fn from_str(s: &str) -> anyhow::Result<Self> {
+        Framerate::ALL
+            .iter()
+            .copied()
+            .find(|framerate| framerate.name() == s)
+            .with_context(|| format!("unknown framerate \"{s}\""))
+    }
 }
 
 fn current_version() -> u32 {
